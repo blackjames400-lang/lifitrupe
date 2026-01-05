@@ -7,11 +7,9 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Nanum+Myeongjo:wght@400;700&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
-        /* 슬라이드 너비를 70%로 조정하여 양옆 이미지가 더 많이 보이게 함 */
         :root { --slide-width: 70%; --gap: 20px; }
         body { font-family: 'Noto Sans KR', sans-serif; overflow: hidden; background-color: #f8f9fa; }
         
-        /* 슬라이더 구조 */
         .slider-viewport { overflow: hidden; width: 100%; position: relative; cursor: grab; }
         .slider-viewport:active { cursor: grabbing; }
         .slider-track { display: flex; transition: transform 1s cubic-bezier(0.23, 1, 0.32, 1); will-change: transform; }
@@ -28,11 +26,9 @@
             background: #eee;
             overflow: hidden;
         }
-        /* 중앙의 활성 슬라이드는 강조됨 */
         .slide-item.active { transform: scale(1); opacity: 1; }
         .aspect-vertical { aspect-ratio: 3 / 4; }
 
-        /* 드래그 가능한 텍스트 레이어 */
         .draggable-text {
             position: absolute; transform: translate(-50%, -50%); z-index: 20;
             white-space: pre-line; text-align: center; width: fit-content; max-width: 90%;
@@ -46,9 +42,9 @@
         .draggable-text.dragging {
             outline: 2px solid #3b82f6 !important; background: rgba(59, 130, 246, 0.1) !important; z-index: 50;
             backdrop-filter: blur(4px); border-radius: 8px;
+            transition: none !important;
         }
 
-        /* UI 요소 */
         input[type="range"] { accent-color: #000; height: 4px; border-radius: 2px; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         
@@ -59,7 +55,6 @@
         .btn-premium:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(0,0,0,0.3); }
         .btn-premium:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        /* 파일 업로드 스타일 */
         .file-upload-btn {
             position: relative;
             overflow: hidden;
@@ -80,7 +75,7 @@
 
 <div id="app" class="flex flex-col lg:flex-row h-screen overflow-hidden">
     
-    <!-- 뷰어 섹션 -->
+    <!-- Viewer Section -->
     <main class="flex-1 relative flex flex-col items-center justify-center bg-white p-4">
         <header class="absolute top-8 left-10 z-10">
             <h1 class="text-2xl font-black tracking-tighter uppercase">LIFIT</h1>
@@ -112,7 +107,7 @@
         </div>
     </main>
 
-    <!-- 관리자 사이드 패널 -->
+    <!-- Admin Panel -->
     <aside id="admin-panel" class="hidden lg:flex flex-col w-full lg:w-[460px] bg-white border-l border-zinc-100 shadow-2xl overflow-y-auto no-scrollbar">
         <div class="sticky top-0 bg-white/95 backdrop-blur-md z-30 p-8 border-b border-zinc-50 flex items-center justify-between">
             <div>
@@ -126,7 +121,6 @@
         </div>
 
         <div class="p-8 space-y-10">
-            <!-- 슬라이드 선택기 -->
             <section>
                 <div class="flex justify-between items-end mb-5">
                     <h3 class="text-[10px] font-black text-zinc-400 uppercase tracking-widest">Select Slide</h3>
@@ -135,7 +129,6 @@
                 <div class="grid grid-cols-6 gap-3" id="slide-selector-grid"></div>
             </section>
 
-            <!-- 미디어 및 링크 설정 -->
             <section class="p-6 bg-zinc-900 rounded-[32px] space-y-6 animate-fade">
                 <h3 class="text-[10px] font-black text-zinc-500 uppercase tracking-[0.2em]">Media & Link</h3>
                 
@@ -150,7 +143,7 @@
                                     <input type="file" id="input-img-file" accept="image/*">
                                 </div>
                             </div>
-                            <p class="text-[9px] text-zinc-500 font-medium">* 이미지는 저장소 용량에 맞춰 자동 압축됩니다.</p>
+                            <p class="text-[9px] text-zinc-500 font-medium">* Image will be optimized before deployment.</p>
                         </div>
                     </div>
                     <div class="space-y-2">
@@ -160,10 +153,8 @@
                 </div>
             </section>
 
-            <!-- 동적 텍스트 입력부 -->
             <div id="text-inputs-container" class="space-y-6"></div>
 
-            <!-- 글로벌 스타일 설정 -->
             <section class="p-8 bg-zinc-50 rounded-[32px] border border-zinc-100 space-y-8">
                 <h3 class="text-[10px] font-black text-zinc-400 uppercase tracking-[0.2em] mb-4">Global Atmosphere</h3>
                 <div class="grid grid-cols-2 gap-6">
@@ -199,7 +190,7 @@
     };
 
     const firebaseConfig = JSON.parse(window.__firebase_config);
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'lifit-promo-visual-v3';
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'lifit-premium-promo-v1';
 
     const Editor = {
         state: {
@@ -209,7 +200,6 @@
             isAdminOpen: false,
             isTransitioning: false,
             user: null,
-            // 상호작용 상태
             isDragging: false,
             startX: 0,
             currentX: 0,
@@ -229,11 +219,14 @@
             this.renderLayerInputUI();
             this.bindEvents();
 
-            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                await signInWithCustomToken(this.auth, __initial_auth_token);
-            } else {
-                await signInAnonymously(this.auth);
-            }
+            const initAuth = async () => {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(this.auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(this.auth);
+                }
+            };
+            initAuth();
 
             onAuthStateChanged(this.auth, (user) => {
                 this.state.user = user;
@@ -322,7 +315,7 @@
                 img.src = base64Str;
                 img.onload = () => {
                     const canvas = document.createElement('canvas');
-                    const MAX_WIDTH = 1200; 
+                    const MAX_WIDTH = 1000; 
                     let width = img.width;
                     let height = img.height;
                     
@@ -335,7 +328,7 @@
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
-                    resolve(canvas.toDataURL('image/jpeg', 0.7)); 
+                    resolve(canvas.toDataURL('image/jpeg', 0.6)); 
                 };
             });
         },
@@ -386,7 +379,7 @@
 
                 return `
                 <div class="slide-item aspect-vertical overflow-hidden bg-zinc-100 group" data-link="${s.link || ''}">
-                    <img src="${s.img}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 pointer-events-none">
+                    <img src="${s.img}" class="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105 pointer-events-none" onerror="this.src='https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=1200'">
                     <div class="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/60 pointer-events-none"></div>
                     <div class="draggable-text text-[10px] font-black tracking-[0.4em]" data-type="sub" style="${globalStyle} ${getLayerStyle('sub')}">${s.sub}</div>
                     <div class="draggable-text text-4xl lg:text-5xl font-bold leading-tight drop-shadow-2xl" data-type="title" style="${globalStyle} ${getLayerStyle('title')}">${s.title}</div>
@@ -413,7 +406,7 @@
         renderSelector() {
             this.nodes.grid.innerHTML = this.state.slides.map((s, i) => `
                 <button onclick="window.Editor.jump(${i+1})" class="relative aspect-square rounded-2xl border-4 overflow-hidden transition-all ${this.state.editingIdx === i ? 'border-black scale-110 shadow-xl z-10' : 'border-white opacity-40 hover:opacity-100'}">
-                    <img src="${s.img}" class="w-full h-full object-cover">
+                    <img src="${s.img}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=400'">
                 </button>
             `).join('');
         },
@@ -431,11 +424,9 @@
             const container = document.getElementById('slider-container');
             if(!container) return;
             const w = container.offsetWidth;
-            const sw = w * 0.7; // 슬라이드 너비를 70%로 설정
+            const sw = w * 0.7;
             const gap = 20;
             const i = this.state.currentIdx;
-            
-            // 중앙 정렬을 위한 계산식
             const x = (w / 2) - (i * (sw + gap) + (sw / 2) + (gap / 2));
             this.nodes.track.style.transform = `translateX(${x}px)`;
         },
@@ -457,7 +448,7 @@
             const s = this.state.slides[this.state.editingIdx];
             if (!s) return;
             this.nodes.indicator.innerText = `SLIDE ${this.state.editingIdx + 1}`;
-            this.nodes.imgUrl.value = (s.img.length > 100 && s.img.startsWith('data:')) ? 'Embedded Image Data' : s.img;
+            this.nodes.imgUrl.value = (s.img.length > 200 && s.img.startsWith('data:')) ? 'Local Encoded Image' : s.img;
             this.nodes.linkUrl.value = s.link || '';
             const layers = ['sub', 'title', 'desc'];
             layers.forEach(type => {
@@ -480,7 +471,7 @@
         syncFromInputs() {
             const s = this.state.slides[this.state.editingIdx];
             if (!s) return;
-            if (this.nodes.imgUrl.value !== 'Embedded Image Data') {
+            if (this.nodes.imgUrl.value !== 'Local Encoded Image') {
                 s.img = this.nodes.imgUrl.value;
             }
             s.link = this.nodes.linkUrl.value;
@@ -496,7 +487,6 @@
             s.globalOpacity = parseInt(this.nodes.globalOpacity.value);
             s.globalSpacing = parseFloat(this.nodes.globalSpacing.value);
             this.render(); 
-            this.updatePanelUI();
         },
 
         bindEvents() {
@@ -504,6 +494,7 @@
                 this.state.isAdminOpen = !this.state.isAdminOpen;
                 document.body.classList.toggle('admin-active', this.state.isAdminOpen);
                 this.nodes.admin.classList.toggle('hidden', !this.state.isAdminOpen);
+                this.updatePosition();
             };
 
             this.nodes.imgFile.onchange = async (e) => {
@@ -514,7 +505,7 @@
                     reader.onload = async (event) => {
                         const compressed = await this.compressImage(event.target.result);
                         this.state.slides[this.state.editingIdx].img = compressed;
-                        this.nodes.imgUrl.value = 'Embedded Image Data';
+                        this.nodes.imgUrl.value = 'Local Encoded Image';
                         this.syncFromInputs();
                         this.setSyncStatus('idle', 'Live');
                     };
@@ -558,8 +549,13 @@
                     const dx = ((e.clientX - this.state.dragStartPos.x) / activeSlide.offsetWidth) * 100;
                     const dy = ((e.clientY - this.state.dragStartPos.y) / activeSlide.offsetHeight) * 100;
                     const type = this.state.activeDragType;
-                    this.nodes.inputs[`${type}X`].value = Math.max(0, Math.min(100, Math.round(this.state.initialTextPos.x + dx)));
-                    this.nodes.inputs[`${type}Y`].value = Math.max(0, Math.min(100, Math.round(this.state.initialTextPos.y + dy)));
+                    const newX = Math.max(0, Math.min(100, Math.round(this.state.initialTextPos.x + dx)));
+                    const newY = Math.max(0, Math.min(100, Math.round(this.state.initialTextPos.y + dy)));
+                    
+                    this.nodes.inputs[`${type}X`].value = newX;
+                    this.nodes.inputs[`${type}Y`].value = newY;
+                    document.getElementById(`label-${type}-x`).innerText = `${newX}%`;
+                    document.getElementById(`label-${type}-y`).innerText = `${newY}%`;
                     this.syncFromInputs();
                 }
             });
@@ -608,6 +604,7 @@
                     }
                     if (key.endsWith('Color')) this.nodes.inputs[key.replace('Color', 'Hex')].value = e.target.value;
                     this.syncFromInputs();
+                    this.updatePanelUI();
                 };
             });
 
@@ -622,6 +619,7 @@
                     btn.innerText = "SUCCESS";
                 } catch(e) {
                     btn.innerText = "SIZE ERROR";
+                    console.error(e);
                 }
                 setTimeout(() => { btn.innerText = "DEPLOY CHANGES"; btn.disabled = false; }, 2000);
             };
